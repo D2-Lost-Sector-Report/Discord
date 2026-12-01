@@ -4,6 +4,8 @@ FROM node:${NODE_VERSION}-alpine AS builder
 
 WORKDIR /usr/src/app
 
+RUN apk upgrade --no-cache
+
 RUN --mount=type=bind,source=package.json,target=package.json \
     --mount=type=bind,source=package-lock.json,target=package-lock.json \
     --mount=type=cache,target=/root/.npm \
@@ -14,6 +16,8 @@ COPY . .
 RUN npm run build
 
 FROM node:${NODE_VERSION}-alpine
+
+RUN apk upgrade --no-cache
 
 USER node
 WORKDIR /usr/src/app
