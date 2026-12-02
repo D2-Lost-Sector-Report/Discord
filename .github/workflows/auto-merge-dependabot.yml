@@ -1,0 +1,60 @@
+name: Auto-merge Dependabot Updates
+
+on:
+  workflow_run:
+    workflows:
+      - Validate Pull Requests
+    types:
+      - completed
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enable auto-merge for Dependabot pull request
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+            const { owner, repo } = context.repo;
+
+            if (run.head_repository?.full_name !== `${owner}/${repo}`) {
+              return;
+            }
+
+            const { data: pullRequests } = await github.rest.pulls.list({
+              owner,
+              repo,
+              state: "open",
+              head: `${owner}:${run.head_branch}`,
+              per_page: 100,
+            });
+
+            const pullRequest = pullRequests.find(
+              (candidate) =>
+                candidate.user?.login === "dependabot[bot]" &&
+                candidate.head.sha === run.head_sha,
+            );
+
+            if (!pullRequest) {
+              return;
+            }
+
+            await github.graphql(
+              `mutation($pullRequestId: ID!) {
+                enablePullRequestAutoMerge(input: {
+                  pullRequestId: $pullRequestId,
+                  mergeMethod: SQUASH
+                }) {
+                  pullRequest { number }
+                }
+              }`,
+              { pullRequestId: pullRequest.node_id },
+            );
