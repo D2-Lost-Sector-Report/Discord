@@ -23,3 +23,6 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Test auto-merge workflow
+        run: node --test scripts/test-auto-merge.cjs
