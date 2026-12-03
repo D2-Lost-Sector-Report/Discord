@@ -18,7 +18,7 @@ jobs:
       github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - name: Enable auto-merge for Dependabot pull request
+      - name: Merge passing Dependabot pull request
         uses: actions/github-script@v9
         with:
           script: |
@@ -40,6 +40,7 @@ jobs:
             const pullRequest = pullRequests.find(
               (candidate) =>
                 candidate.user?.login === "dependabot[bot]" &&
+                candidate.base.ref === "main" &&
                 candidate.head.sha === run.head_sha,
             );
 
@@ -47,14 +48,36 @@ jobs:
               return;
             }
 
-            await github.graphql(
-              `mutation($pullRequestId: ID!) {
-                enablePullRequestAutoMerge(input: {
-                  pullRequestId: $pullRequestId,
-                  mergeMethod: SQUASH
-                }) {
-                  pullRequest { number }
-                }
-              }`,
-              { pullRequestId: pullRequest.node_id },
-            );
+            try {
+              await github.graphql(
+                `mutation($pullRequestId: ID!, $headSha: GitObjectID!) {
+                  enablePullRequestAutoMerge(input: {
+                    pullRequestId: $pullRequestId,
+                    expectedHeadOid: $headSha,
+                    mergeMethod: SQUASH
+                  }) {
+                    pullRequest { number }
+                  }
+                }`,
+                { pullRequestId: pullRequest.node_id, headSha: run.head_sha },
+              );
+            } catch (error) {
+              if (
+                !error.errors?.length ||
+                !error.errors.every(
+                  (entry) =>
+                    entry.type === "UNPROCESSABLE" &&
+                    entry.message === "Pull request Pull request is in clean status",
+                )
+              ) {
+                throw error;
+              }
+
+              await github.rest.pulls.merge({
+                owner,
+                repo,
+                pull_number: pullRequest.number,
+                sha: run.head_sha,
+                merge_method: "squash",
+              });
+            }
