@@ -20,7 +20,7 @@
     "deploy-cmds:prod": "tsx scripts/deploy-commands.ts --prod",
     "start": "node dist/index.js",
     "build": "tsup src/index.ts --minify",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --import tsx --test scripts/status.test.mjs"
   },
   "dependencies": {
     "@eslint/js": "^10.0.1",

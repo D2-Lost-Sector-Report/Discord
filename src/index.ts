@@ -12,6 +12,7 @@ import type {
   SlashCommandBuilder,
 } from "discord.js";
 import events from "./events";
+import { startStatusServer } from "./status";
 
 const isShardingManager = !process.send;
 
@@ -20,6 +21,8 @@ if (isShardingManager) {
     token: config.TOKEN!,
     execArgv: process.execArgv,
   });
+
+  startStatusServer(manager);
 
   manager.on("shardCreate", (shard) => {
     console.log("Launched shard", shard.id);
