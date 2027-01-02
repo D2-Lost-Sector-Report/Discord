@@ -20,6 +20,7 @@
     "deploy-cmds:prod": "tsx scripts/deploy-commands.ts --prod",
     "start": "node dist/index.js",
     "build": "tsup src/index.ts --minify",
+    "lint": "eslint src",
     "test": "node --import tsx --test scripts/status.test.mjs"
   },
   "dependencies": {
@@ -34,8 +35,8 @@
     "prettier": "^3.10.3",
     "tsup": "^9.0.0",
     "tsx": "^4.23.16",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.76.0"
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
   },
   "overrides": {
     "brace-expansion": "^5.0.12"

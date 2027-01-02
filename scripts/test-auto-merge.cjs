@@ -2,7 +2,8 @@ const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { test } = require("node:test");
 
-const workflow = readFileSync(".github/workflows/auto-merge-dependabot.yml", "utf8");
+const workflow = readFileSync(".github/workflows/auto-merge-dependabot.yml", "utf8")
+  .replace(/\r\n/g, "\n");
 const script = workflow.split("          script: |\n")[1]
   .split("\n")
   .map((line) => line.replace(/^            /, ""))

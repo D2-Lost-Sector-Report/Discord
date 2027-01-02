@@ -7,7 +7,7 @@ export async function sendToLoggingChannel(
 ) {
   const channelId = config.LOGGING_CHANNEL_ID;
   // Try to fetch the channel on this shard
-  let channel: Channel | null = null;
+  let channel: Channel | null;
   try {
     channel = await client.channels.fetch(channelId);
   } catch {

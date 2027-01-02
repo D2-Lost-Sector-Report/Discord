@@ -2,7 +2,7 @@ import { Events, Client } from "discord.js";
 import type { EventHandler } from "./types";
 import { config } from "../config";
 
-const handler: EventHandler<"ready"> = {
+const handler: EventHandler<"clientReady"> = {
   name: Events.ClientReady,
   once: true,
   async execute(client: Client) {

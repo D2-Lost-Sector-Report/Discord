@@ -189,7 +189,7 @@ export class LostSectorAPI {
       return combinedData;
     } catch (error) {
       console.error("Error fetching current data:", error);
-      throw new Error(`Failed to fetch current data: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(`Failed to fetch current data: ${error instanceof Error ? error.message : 'Unknown error'}`, { cause: error });
     }
   }
 
@@ -213,9 +213,9 @@ export class LostSectorAPI {
     } catch (error) {
       console.error("Error fetching today's sectors:", error);
       if (error instanceof Error) {
-        throw new Error(`Failed to fetch lost sectors: ${error.message}`);
+        throw new Error(`Failed to fetch lost sectors: ${error.message}`, { cause: error });
       }
-      throw new Error("Failed to fetch lost sectors: Unknown error");
+      throw new Error("Failed to fetch lost sectors: Unknown error", { cause: error });
     }
   }
 
@@ -239,9 +239,9 @@ export class LostSectorAPI {
     } catch (error) {
       console.error("Error fetching today's solo ops:", error);
       if (error instanceof Error) {
-        throw new Error(`Failed to fetch solo ops: ${error.message}`);
+        throw new Error(`Failed to fetch solo ops: ${error.message}`, { cause: error });
       }
-      throw new Error("Failed to fetch solo ops: Unknown error");
+      throw new Error("Failed to fetch solo ops: Unknown error", { cause: error });
     }
   }
 }
