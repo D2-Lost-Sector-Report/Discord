@@ -79,11 +79,11 @@ at the proxy. The server allows browser requests from
 in browser code is public. Use a server-side website proxy to keep it private.
 
 The snapshot is cached internally for 30 seconds. HTTP responses use
-`Cache-Control: no-store` so shared caches cannot bypass authentication. The
-response has this shape:
+`Cache-Control: no-store` so shared caches cannot bypass authentication. The response has this shape (`version` is the bot's `package.json` version):
 
 ```json
 {
+  "version": "3.1.1",
   "updatedAt": "2026-12-31T00:00:00.000Z",
   "totalShards": 2,
   "totalGuilds": 1030,

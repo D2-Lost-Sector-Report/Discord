@@ -1,5 +1,7 @@
 import { createServer } from "node:http";
 import { timingSafeEqual } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { Status, type Client, type ShardingManager } from "discord.js";
 
 type ShardStatus =
@@ -21,6 +23,7 @@ type ShardSnapshot = {
 };
 
 type Snapshot = {
+  version: string;
   updatedAt: string;
   totalShards: number;
   totalGuilds: number;
@@ -30,6 +33,10 @@ type Snapshot = {
 const CACHE_MS = 30_000;
 const TIMEOUT_MS = 5_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+// Resolves from both src/ (tsx) and dist/ (bundled build).
+const VERSION: string = JSON.parse(
+  readFileSync(join(__dirname, "..", "package.json"), "utf8"),
+).version;
 
 export function mapStatus(status: number | null): ShardStatus {
   switch (status) {
@@ -140,6 +147,7 @@ export function createStatusService(manager: ShardingManager, timeoutMs = TIMEOU
     );
 
     return {
+      version: VERSION,
       updatedAt: new Date().toISOString(),
       totalShards,
       totalGuilds: shards.reduce((total, shard) => total + shard.guilds, 0),

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { EventEmitter, once } from "node:events";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import { fileURLToPath } from "node:url";
@@ -160,7 +161,8 @@ test("requires a UUID API key and supports authorized CORS requests", async (t) 
   assert.equal(response.headers.get("access-control-allow-origin"), "https://d2lostsector.report");
   assert.equal(response.headers.get("cache-control"), "no-store");
   const body = await response.json();
-  assert.deepEqual(Object.keys(body), ["updatedAt", "totalShards", "totalGuilds", "shards"]);
+  assert.deepEqual(Object.keys(body), ["version", "updatedAt", "totalShards", "totalGuilds", "shards"]);
+  assert.equal(body.version, JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version);
   assert.equal(new Date(body.updatedAt).toISOString(), body.updatedAt);
   assert.equal(body.totalShards, 2);
   assert.equal(body.totalGuilds, 3);
